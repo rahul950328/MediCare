@@ -1,4 +1,3 @@
-
 package com.rahul.medicare.repository;
 
 import java.util.List;
@@ -18,4 +17,6 @@ public interface DoctorProfileRepository
     boolean existsByUserId(Long userId);
 
     List<DoctorProfile> findByDepartmentId(Long departmentId);
+
+    Optional<DoctorProfile> findByIdAndAvailableTrue(Long id);
 }

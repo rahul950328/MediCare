@@ -41,4 +41,30 @@ public class DoctorProfileController {
         return ResponseEntity.ok(
                 doctorProfileService.getAllDoctorProfiles());
     }
+    
+    @GetMapping("/{id}")
+    public ResponseEntity<DoctorProfileResponse> getDoctorById(
+            @PathVariable Long id) {
+
+        return ResponseEntity.ok(
+                doctorProfileService.getDoctorProfileById(id));
+    }
+    
+    @PutMapping("/{id}")
+    public ResponseEntity<DoctorProfileResponse> updateDoctorProfile(
+            @PathVariable Long id,
+            @Valid @RequestBody DoctorProfileRequest request) {
+
+        return ResponseEntity.ok(
+                doctorProfileService.updateDoctorProfile(id, request));
+    }
+    
+    @PatchMapping("/{id}/availability")
+    public ResponseEntity<DoctorProfileResponse> updateAvailability(
+            @PathVariable Long id,
+            @RequestParam boolean available) {
+
+        return ResponseEntity.ok(
+                doctorProfileService.updateDoctorAvailability(id, available));
+    }
 }

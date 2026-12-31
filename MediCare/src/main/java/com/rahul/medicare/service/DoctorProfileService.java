@@ -85,6 +85,82 @@ public class DoctorProfileService {
                 .map(this::convertToResponse)
                 .toList();
     }
+    
+    @Transactional(readOnly = true)
+    public DoctorProfileResponse getDoctorProfileById(Long id) {
+
+        DoctorProfile profile = doctorProfileRepository.findById(id)
+                .orElseThrow(() ->
+                    new RuntimeException("Doctor profile not found"));
+
+        return convertToResponse(profile);
+    }
+    
+    @Transactional
+    public DoctorProfileResponse updateDoctorProfile(
+            Long id, DoctorProfileRequest request) {
+
+        DoctorProfile profile = doctorProfileRepository.findById(id)
+                .orElseThrow(() ->
+                    new RuntimeException("Doctor profile not found"));
+
+        User user = userRepository.findById(request.getUserId())
+                .orElseThrow(() ->
+                    new RuntimeException("User not found"));
+
+        boolean isDoctor = user.getRoles().stream()
+                .anyMatch(role -> role.getName().equals("DOCTOR"));
+
+        if (!isDoctor) {
+            throw new IllegalArgumentException(
+                "Selected user does not have DOCTOR role");
+        }
+
+        if (!profile.getUser().getId().equals(user.getId())
+                && doctorProfileRepository.existsByUserId(user.getId())) {
+            throw new IllegalArgumentException(
+                "This doctor already has a profile");
+        }
+
+        Department department = departmentRepository
+                .findById(request.getDepartmentId())
+                .orElseThrow(() ->
+                    new RuntimeException("Department not found"));
+
+        if (!department.isActive()) {
+            throw new IllegalArgumentException(
+                "Cannot assign an inactive department");
+        }
+
+        profile.setUser(user);
+        profile.setDepartment(department);
+        profile.setSpecialization(request.getSpecialization().trim());
+        profile.setQualification(request.getQualification().trim());
+        profile.setExperienceYears(request.getExperienceYears());
+        profile.setConsultationFee(request.getConsultationFee());
+        profile.setBio(request.getBio());
+
+        DoctorProfile updatedProfile =
+                doctorProfileRepository.save(profile);
+
+        return convertToResponse(updatedProfile);
+    }
+    
+    @Transactional
+    public DoctorProfileResponse updateDoctorAvailability(
+            Long id, boolean available) {
+
+        DoctorProfile profile = doctorProfileRepository.findById(id)
+                .orElseThrow(() ->
+                    new RuntimeException("Doctor profile not found"));
+
+        profile.setAvailable(available);
+
+        DoctorProfile updatedProfile =
+                doctorProfileRepository.save(profile);
+
+        return convertToResponse(updatedProfile);
+    }
 
     private DoctorProfileResponse convertToResponse(
             DoctorProfile profile) {
