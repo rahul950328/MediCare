@@ -56,10 +56,11 @@ public class SecurityFilterConfig {
             )
 
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/auth/**").permitAll()
-                .requestMatchers("/api/admin/**").hasRole("ADMIN")
-                .anyRequest().authenticated()
-            )
+            	    .requestMatchers("/api/auth/**").permitAll()
+            	    .requestMatchers("/api/admin/**").hasRole("ADMIN")
+            	    .requestMatchers("/api/patient/**").hasRole("PATIENT")
+            	    .anyRequest().authenticated()
+            	)
 
             .authenticationProvider(authenticationProvider)
 
